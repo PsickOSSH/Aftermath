@@ -1,0 +1,2 @@
+# Test database: the hash of a harmless file
+2ef0d36e5f5b2d679e65a92330e7d0e38d94f6545fc5949923ecfcf6b4a31953;Fake test virus

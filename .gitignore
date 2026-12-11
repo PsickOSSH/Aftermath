@@ -1,0 +1,28 @@
+# Rust build output (several gigabytes)
+/target/
+# Installers: publish them in GitHub Releases, not in the repository
+/dist/
+
+# Secrets: the application writes none into the project, this is a precaution
+.env
+.env.*
+*.key
+
+# Application data, if it is placed here
+/data/
+*.quarantined
+hashes.txt
+trusted.txt
+virustotal_requests.txt
+
+# Editors and system
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
+
+# Local working notes
+PLAN.md

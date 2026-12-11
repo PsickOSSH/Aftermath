@@ -1,0 +1,4 @@
+# Include the Microsoft C runtime in the programs, so they run on a clean
+# Windows without installing anything else.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

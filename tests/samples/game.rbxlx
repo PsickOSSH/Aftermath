@@ -1,0 +1,17 @@
+<roblox version="4">
+  <Item class="Workspace" referent="1">
+    <Properties><string name="Name">Workspace</string></Properties>
+    <Item class="Model" referent="2">
+      <Properties><string name="Name">Door</string></Properties>
+      <Item class="Script" referent="3">
+        <Properties>
+          <string name="Name">Script</string>
+          <ProtectedString name="Source"><![CDATA[-- Fake test script
+print("hello")
+local m = require(123456789)
+loadstring("print(1)")()]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

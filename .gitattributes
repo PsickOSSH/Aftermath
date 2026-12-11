@@ -1,0 +1,3 @@
+# Git must not change line endings in the samples:
+# their SHA-256 would change and the test would no longer recognise them.
+tests/samples/** -text

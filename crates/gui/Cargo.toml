@@ -1,0 +1,13 @@
+[package]
+name = "gui"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "aftermath"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.38.0"
+engine = { path = "../engine" }
+rfd = "0.18.0"
