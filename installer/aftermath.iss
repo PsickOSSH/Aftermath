@@ -22,6 +22,8 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 LicenseFile=..\LICENSE
 UninstallDisplayIcon={app}\aftermath.exe
+; Created from assets\logo.png when the app is built.
+SetupIconFile=..\target\aftermath.ico
 OutputDir=..\dist
 OutputBaseFilename=Aftermath-Setup-{#AppVersion}
 Compression=lzma2/max

@@ -17,8 +17,12 @@ use std::path::PathBuf;
 fn main() -> eframe::Result {
     // A folder passed as an argument is scanned immediately.
     let folder = std::env::args_os().nth(1).map(PathBuf::from);
+    // The window and taskbar icon.
+    let logo = eframe::icon_data::from_png_bytes(include_bytes!("../../../assets/logo.png"))
+        .expect("the built-in logo is a valid PNG");
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
+            .with_icon(logo.clone())
             .with_inner_size([900.0, 700.0])
             .with_min_inner_size([600.0, 450.0]),
         ..Default::default()
@@ -31,7 +35,18 @@ fn main() -> eframe::Result {
         Box::new(|cc| {
             cc.egui_ctx.set_zoom_factor(1.15);
             preferences.apply(&cc.egui_ctx);
+            let size = [logo.width as usize, logo.height as usize];
+            let texture = cc.egui_ctx.load_texture(
+                "logo",
+                egui::ColorImage::from_rgba_unmultiplied(size, &logo.rgba),
+                // Mipmaps keep it smooth once shrunk.
+                egui::TextureOptions {
+                    mipmap_mode: Some(egui::TextureFilter::Linear),
+                    ..egui::TextureOptions::LINEAR
+                },
+            );
             let mut app = Application {
+                logo: Some(texture),
                 preferences,
                 ..Default::default()
             };
@@ -192,6 +207,7 @@ struct Application {
     settings: settings::Settings,
     preferences: Preferences,
     updates: updates::Updates,
+    logo: Option<egui::TextureHandle>,
 }
 
 impl Application {
@@ -477,6 +493,9 @@ impl eframe::App for Application {
         self.updates.poll();
         egui::Panel::top("tabs").show(ui, |ui| {
             ui.horizontal(|ui| {
+                if let Some(logo) = &self.logo {
+                    ui.image((logo.id(), egui::vec2(20.0, 20.0)));
+                }
                 let scan = tr!("Scan", "Analyse", "Análisis", "Prüfung");
                 ui.selectable_value(&mut self.tab, Tab::Scan, scan);
                 let quarantine_label = tr!("Quarantine", "Quarantaine", "Cuarentena", "Quarantäne");

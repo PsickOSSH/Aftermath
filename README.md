@@ -1,4 +1,4 @@
-# Aftermath
+# <img src="assets/logo.png" width="40" alt=""> Aftermath
 
 > **AI-assisted project.** The code of this project was written with the help of an AI assistant,
 > directed and tested by the author. Expect rough edges and please report any bug you find.

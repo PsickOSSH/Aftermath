@@ -11,3 +11,7 @@ path = "src/main.rs"
 eframe = "0.38.0"
 engine = { path = "../engine" }
 rfd = "0.18.0"
+
+[build-dependencies]
+image = { version = "0.25.10", default-features = false, features = ["png", "ico"] }
+winresource = "0.1.34"
