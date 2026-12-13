@@ -3,6 +3,7 @@ use engine::modes::{Mode, full_scan_warning};
 use engine::scan::Monitor;
 use engine::secrets::{self, Service};
 use engine::storage::{TrustList, data_dir};
+use engine::update;
 use engine::virustotal::VirusTotal;
 use engine::{Analyzer, Level, Report, bazaar, hashes, processes, quarantine};
 use std::io::Write;
@@ -28,6 +29,7 @@ Actions (confirmation is always asked):
   aftermath-cli trust list
   aftermath-cli trust remove <sha256>
   aftermath-cli stop <process id>
+  aftermath-cli update            check for a newer version (contacts GitHub)
 
 Free optional services (each user brings their own key):
   aftermath-cli bazaar key | update | import <file> | forget
@@ -82,6 +84,7 @@ fn run() -> Result<ExitCode, String> {
             return Ok(ExitCode::SUCCESS);
         }
         ["stop", id] => return stop_command(id),
+        ["update"] => return update_command(),
         // A folder on its own means "folder".
         [folder] if Path::new(folder).exists() => Mode::Folder(folder.into()),
         _ => return Err("unknown command. Type \"aftermath-cli help\".".into()),
@@ -339,6 +342,28 @@ fn enter_key(service: Service) -> Result<ExitCode, String> {
         .map_err(|e| e.to_string())?;
     secrets::save(service, &key)?;
     println!("Key saved in the Windows Credential Manager.");
+    Ok(ExitCode::SUCCESS)
+}
+
+fn update_command() -> Result<ExitCode, String> {
+    println!("Installed version: {}", update::CURRENT_VERSION);
+    let Some(release) = update::latest()? else {
+        println!("No release has been published yet.");
+        return Ok(ExitCode::SUCCESS);
+    };
+    if release.is_newer() {
+        println!("New version available: {}", release.version);
+    } else {
+        println!(
+            "You are up to date. Latest published version: {}",
+            release.version
+        );
+    }
+    println!("\n{}", sanitize(&release.title));
+    for line in release.notes.lines() {
+        println!("{}", sanitize(line));
+    }
+    println!("\n{}", release.url);
     Ok(ExitCode::SUCCESS)
 }
 

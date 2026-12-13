@@ -1,6 +1,6 @@
 [package]
 name = "engine"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 
 [dependencies]
@@ -16,7 +16,7 @@ sha2 = "0.11.3"
 sysinfo = "0.40.5"
 ureq = "3.6.0"
 walkdir = "3.1.0"
-windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_WinTrust", "Win32_Security_Cryptography", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip", "Win32_Security_Credentials", "Win32_System_Performance", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_UI_Shell", "Win32_System_Com", "Win32_Globalization"] }
+windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_WinTrust", "Win32_Security_Cryptography", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip", "Win32_Security_Credentials", "Win32_System_Performance", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_UI_Shell", "Win32_System_Com", "Win32_Globalization", "Win32_System_SystemInformation"] }
 winreg = "0.56.0"
 yara-x = "1.25.0"
 zip = "9.9.0"

@@ -2,6 +2,7 @@
 
 use crate::Action;
 use eframe::egui::{self, Color32, RichText};
+use engine::export::{Moment, to_json, to_text};
 use engine::{Alert, Level, Report, tr};
 
 /// Beyond this, the list becomes unreadable (and slow).
@@ -11,6 +12,7 @@ pub fn show(
     ui: &mut egui::Ui,
     report: &Report,
     confirmation: &mut Option<Action>,
+    message: &mut Option<String>,
     new_scan: &mut bool,
 ) {
     let malicious_count = report.count_level(Level::Malicious);
@@ -42,6 +44,7 @@ pub fn show(
         {
             *new_scan = true;
         }
+        export_buttons(ui, report, message);
     });
     let (files, programs) = (report.files_scanned, report.processes_scanned);
     ui.label(tr!(
@@ -140,6 +143,63 @@ pub fn show(
                 }
             });
         });
+}
+
+fn export_buttons(ui: &mut egui::Ui, report: &Report, message: &mut Option<String>) {
+    if ui
+        .button(tr!("Copy", "Copier", "Copiar", "Kopieren"))
+        .clicked()
+    {
+        ui.ctx().copy_text(to_text(report, Moment::now()));
+        *message = Some(tr!(
+            "Report copied to the clipboard.",
+            "Rapport copié dans le presse-papiers.",
+            "Informe copiado al portapapeles.",
+            "Bericht in die Zwischenablage kopiert."
+        ));
+    }
+    if ui
+        .button(tr!(
+            "Save as…",
+            "Enregistrer sous…",
+            "Guardar como…",
+            "Speichern unter…"
+        ))
+        .clicked()
+    {
+        save(report, message);
+    }
+}
+
+/// The chosen file's extension decides between text and JSON.
+fn save(report: &Report, message: &mut Option<String>) {
+    let moment = Moment::now();
+    let Some(path) = rfd::FileDialog::new()
+        .set_file_name(moment.file_name("txt"))
+        .add_filter(tr!("Text", "Texte", "Texto", "Text"), &["txt"])
+        .add_filter("JSON", &["json"])
+        .save_file()
+    else {
+        return;
+    };
+    let is_json = path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("json"));
+    let content = if is_json {
+        to_json(report, moment)
+    } else {
+        to_text(report, moment)
+    };
+    let location = path.display();
+    *message = Some(match std::fs::write(&path, content) {
+        Ok(()) => tr!(
+            "Report saved: {location}",
+            "Rapport enregistré : {location}",
+            "Informe guardado: {location}",
+            "Bericht gespeichert: {location}"
+        ),
+        Err(e) => crate::failure(&e.to_string()),
+    });
 }
 
 fn alert_card(ui: &mut egui::Ui, alert: &Alert, confirmation: &mut Option<Action>) {

@@ -4,6 +4,7 @@ mod preferences;
 mod results;
 mod settings;
 mod tasks;
+mod updates;
 
 use eframe::egui;
 use engine::meter::{Estimate, describe_counting, describe_remaining};
@@ -34,6 +35,9 @@ fn main() -> eframe::Result {
                 preferences,
                 ..Default::default()
             };
+            if preferences.check_updates {
+                app.updates.check(cc.egui_ctx.clone());
+            }
             if let Some(folder) = folder.filter(|d| d.exists()) {
                 app.choice = Choice::Folder;
                 app.folder = Some(folder);
@@ -187,6 +191,7 @@ struct Application {
     message: Option<String>,
     settings: settings::Settings,
     preferences: Preferences,
+    updates: updates::Updates,
 }
 
 impl Application {
@@ -469,6 +474,7 @@ fn progress_bar(ui: &mut egui::Ui, estimate: Option<Estimate>) {
 impl eframe::App for Application {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        self.updates.poll();
         egui::Panel::top("tabs").show(ui, |ui| {
             ui.horizontal(|ui| {
                 let scan = tr!("Scan", "Analyse", "Análisis", "Prüfung");
@@ -477,6 +483,18 @@ impl eframe::App for Application {
                 ui.selectable_value(&mut self.tab, Tab::Quarantine, quarantine_label);
                 let settings = tr!("Settings", "Réglages", "Ajustes", "Einstellungen");
                 ui.selectable_value(&mut self.tab, Tab::Settings, settings);
+                if let Some(version) = self.updates.available()
+                    && ui
+                        .link(tr!(
+                            "Version {version} is available",
+                            "La version {version} est disponible",
+                            "La versión {version} está disponible",
+                            "Version {version} ist verfügbar"
+                        ))
+                        .clicked()
+                {
+                    self.tab = Tab::Settings;
+                }
             });
         });
         if let Some(message) = self.message.clone() {
@@ -499,6 +517,12 @@ impl eframe::App for Application {
                     .auto_shrink(false)
                     .show(ui, |ui| {
                         preferences::show(ui, &mut self.preferences, &mut self.message);
+                        ui.add_space(16.0);
+                        let before = self.preferences.check_updates;
+                        self.updates.show(ui, &mut self.preferences.check_updates);
+                        if self.preferences.check_updates != before {
+                            preferences::save_or_report(&self.preferences, &mut self.message);
+                        }
                         ui.add_space(16.0);
                         self.settings.show(ui, &mut self.message);
                     });
@@ -552,7 +576,13 @@ impl eframe::App for Application {
                 }
                 State::Results(report) => {
                     let mut new_scan = false;
-                    results::show(ui, report, &mut self.confirmation, &mut new_scan);
+                    results::show(
+                        ui,
+                        report,
+                        &mut self.confirmation,
+                        &mut self.message,
+                        &mut new_scan,
+                    );
                     if new_scan {
                         self.state = State::Home;
                     }

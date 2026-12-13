@@ -18,6 +18,8 @@ pub struct Preferences {
     pub theme: Theme,
     /// `None`: the Windows language.
     pub language: Option<Language>,
+    /// Off by default: the app only uses the network when asked to.
+    pub check_updates: bool,
 }
 
 impl Preferences {
@@ -33,6 +35,7 @@ impl Preferences {
                 Some(("theme", "light")) => preferences.theme = Theme::Light,
                 Some(("theme", "dark")) => preferences.theme = Theme::Dark,
                 Some(("language", code)) => preferences.language = Language::from_code(code),
+                Some(("check_updates", "yes")) => preferences.check_updates = true,
                 _ => {}
             }
         }
@@ -46,7 +49,8 @@ impl Preferences {
             Theme::Dark => "dark",
         };
         let language = self.language.map_or("system", Language::code);
-        format!("theme={theme}\nlanguage={language}\n")
+        let updates = if self.check_updates { "yes" } else { "no" };
+        format!("theme={theme}\nlanguage={language}\ncheck_updates={updates}\n")
     }
 
     pub fn save(&self) -> std::io::Result<()> {
@@ -97,14 +101,18 @@ pub fn show(ui: &mut egui::Ui, preferences: &mut Preferences, message: &mut Opti
 
     if *preferences != before {
         preferences.apply(ui.ctx());
-        if let Err(e) = preferences.save() {
-            *message = Some(tr!(
-                "Preferences not saved: {e}",
-                "Préférences non enregistrées : {e}",
-                "No se guardaron las preferencias: {e}",
-                "Einstellungen nicht gespeichert: {e}"
-            ));
-        }
+        save_or_report(preferences, message);
+    }
+}
+
+pub fn save_or_report(preferences: &Preferences, message: &mut Option<String>) {
+    if let Err(e) = preferences.save() {
+        *message = Some(tr!(
+            "Preferences not saved: {e}",
+            "Préférences non enregistrées : {e}",
+            "No se guardaron las preferencias: {e}",
+            "Einstellungen nicht gespeichert: {e}"
+        ));
     }
 }
 
@@ -117,14 +125,21 @@ mod tests {
         let p = Preferences::parse("");
         assert_eq!(p.theme, Theme::System);
         assert_eq!(p.language, None);
+        assert!(!p.check_updates);
     }
 
     #[test]
     fn choices_are_read_back() {
         for theme in [Theme::System, Theme::Light, Theme::Dark] {
             for language in [None, Some(Language::German)] {
-                let p = Preferences { theme, language };
-                assert_eq!(Preferences::parse(&p.serialize()), p);
+                for check_updates in [false, true] {
+                    let p = Preferences {
+                        theme,
+                        language,
+                        check_updates,
+                    };
+                    assert_eq!(Preferences::parse(&p.serialize()), p);
+                }
             }
         }
     }

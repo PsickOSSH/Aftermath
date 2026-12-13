@@ -6,6 +6,7 @@ pub mod language;
 
 pub mod bazaar;
 pub mod clues;
+pub mod export;
 mod gpu;
 pub mod hashes;
 pub mod meter;
@@ -21,6 +22,7 @@ pub mod secrets;
 pub mod signature;
 pub mod startup;
 pub mod storage;
+pub mod update;
 pub mod virustotal;
 
 pub use clues::{Alert, Clue, Level, Report, Skipped};

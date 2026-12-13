@@ -29,6 +29,9 @@ The installer is not code-signed, so Windows SmartScreen may warn you: click
   and Roblox files (`.rbxl`, `.rbxm`, `.rbxlx`, `.rbxmx`).
 - **Reversible quarantine** and a list of trusted files.
 - **Progress bar** with the percentage done and the estimated time left.
+- **Export**: copy the report to the clipboard, or save it as text or JSON.
+- **Update check** against the GitHub releases, with the release notes. It only
+  runs when you ask, unless you enable it at startup in the settings.
 - **Interface** in English, French, Spanish and German, with light and dark
   themes. Both follow Windows by default.
 
@@ -95,7 +98,8 @@ To create the installer yourself, install
 
 - Execute a scanned file.
 - Delete or stop anything without confirmation.
-- Upload your files. With the optional services off, it does not use the network.
+- Upload your files. With the optional services and the update check off, it does not use
+  the network.
 
 ## Optional services
 

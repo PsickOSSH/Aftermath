@@ -14,8 +14,8 @@ if (-not $iscc) {
 cargo build --release --manifest-path "$root\Cargo.toml"
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
 
-# The version comes from the app's Cargo.toml.
-$version = (Select-String -Path "$root\crates\gui\Cargo.toml" -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+# The version comes from the root Cargo.toml.
+$version = (Select-String -Path "$root\Cargo.toml" -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
 
 & $iscc "/DAppVersion=$version" "$PSScriptRoot\aftermath.iss"
 if ($LASTEXITCODE -ne 0) { throw 'Installer creation failed.' }
